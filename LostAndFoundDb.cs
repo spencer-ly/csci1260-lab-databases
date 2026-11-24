@@ -42,7 +42,7 @@ public class LostAndFoundDb
                 location    TEXT NOT NULL
             )
             """;
-
+        
         //throw new NotImplementedException("TODO Part A: CreateTable");
     }
 
