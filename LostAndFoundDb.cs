@@ -88,24 +88,57 @@ public class LostAndFoundDb
     // TODO Part B (demo): run the command's SELECT and turn every row into a FoundItem.
     private static List<FoundItem> ReadItems(SqliteCommand command)
     {
-        throw new NotImplementedException("TODO Part B: ReadItems");
+        List<FoundItem> items = new List<FoundItem>();
+        using SqliteDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            int id = reader.GetInt32(0);
+            string description = reader.GetString(1);
+            string location = reader.GetString(2);
+            items.Add(new FoundItem(id, description, location));
+        }
+        return items;
+
+        //throw new NotImplementedException("TODO Part B: ReadItems");
     }
 
     // TODO Part B (demo): return every item, oldest first.
     public List<FoundItem> All()
     {
-        throw new NotImplementedException("TODO Part B: All");
+        using SqliteConnection connection = Open();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT id, description, location FROM items
+            ORDER BY id
+            """;
+        return ReadItems(command);
+
+        //throw new NotImplementedException("TODO Part B: All");
     }
 
     // TODO Part B (demo): return how many items are waiting to be claimed.
     public int Count()
     {
-        throw new NotImplementedException("TODO Part B: Count");
+        using SqliteConnection connection = Open();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM items";
+        return Convert.ToInt32(command.ExecuteScalar());
+
+        //throw new NotImplementedException("TODO Part B: Count");
     }
 
     // TODO Exercise 2: return items whose description or location contains the word, oldest first.
     public List<FoundItem> Search(string word)
     {
-        throw new NotImplementedException("TODO Exercise 2: Search");
+        using SqliteConnection connection = Open();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT id, description, location FROM items
+            WHERE description LIKE @pattern OR location LIKE @pattern
+            ORDER BY id
+            """;
+        command.Parameters.AddWithValue("@pattern", "%" + word.Trim() + "%");
+        return ReadItems(command);
+        //throw new NotImplementedException("TODO Exercise 2: Search");
     }
 }
